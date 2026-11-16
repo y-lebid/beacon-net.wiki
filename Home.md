@@ -1,34 +1,22 @@
-# 🥓 Welcome to the Beacon Wiki
+# 🥓 Beacon Documentation
 
-**Beacon** is a lightweight, real-time terminal monitor designed to give developers and power users instant visibility into outbound network connections made by local processes.
+Welcome to the official documentation for **Beacon** (`v1.1.0`) — a lightweight, cross-platform terminal monitor for outbound process network activity with persistent SQLite baseline tracking and anomaly detection.
 
-Unlike heavy packet sniffers (such as Wireshark or tcpdump) that inspect raw byte payloads, Beacon focuses on **process-level egress telemetry** — answering three immediate questions:
-1. *Which application is talking to the internet right now?*
-2. *Where is it connecting (domain, IP, port)?*
-3. *Does this behavior match expected baseline activity?*
+## Architecture Overview
 
----
+Beacon operates as a non-blocking pipeline separating socket collection, background reverse DNS resolution, risk classification, and local persistence:
 
-## 📚 Documentation Pages
-
-* **[Architecture](Architecture)** — Module layout (`src/beacon/`), data collection pipeline, and non-blocking DNS worker pool.
-* **[CLI Reference & Configuration](CLI-Reference-and-Configuration)** — Command-line flags, `~/.beacon/whitelist.json` management, and Roast Level rules.
-* **[FAQ & Troubleshooting](FAQ-and-Troubleshooting)** — Resolving `Restricted` PIDs, VPN behavior, and DNS PTR limitations.
-
----
-
-## ⚡ Quick Start
-
-```bash
-git clone https://github.com/y-lebid/beacon-net.git
-cd beacon-net
-python -m venv venv
-
-# Activate environment (Windows)
-venv\Scripts\activate
-# Activate environment (Linux/macOS)
-source venv/bin/activate
-
-pip install -e .
-beacon
+```mermaid
+flowchart LR
+    OS[OS Sockets<br/>psutil] --> Filter[Filter & Group<br/>Public IPv4/IPv6]
+    Filter --> DNS[Background DNS<br/>ThreadPool + Cache]
+    Filter --> Risk[Risk Engine<br/>whitelist.json]
+    Risk --> DB[(SQLite WAL<br/>history.db)]
+    DB -->|is_new flag| UI[Rich Live Terminal UI]
 ```
+Documentation Pages
+[Installation & Binary Verification](https://www.google.com/search?q=Installation-and-Verification&authuser=1) — Running standalone executables, verifying SHA256SUMS.txt, and installing from source.
+
+[Risk Scoring & Whitelist](https://www.google.com/search?q=Risk-Scoring-and-Whitelist&authuser=1) — How RAW, SIZZLING, CRISPY, and BURNT levels work and how to tune trusted processes.
+
+[SQLite Database & Security Hardening](https://www.google.com/search?q=Database-and-Security&authuser=1) — Schema details, WAL mode, POSIX 0700/0600 permissions, and symlink protection.
