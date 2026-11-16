@@ -1,22 +1,25 @@
-# 🥓 Beacon Documentation
+# 🥓 Beacon Documentation (`v1.1.0`)
 
-Welcome to the official documentation for **Beacon** (`v1.1.0`) — a lightweight, cross-platform terminal monitor for outbound process network activity with persistent SQLite baseline tracking and anomaly detection.
+**Beacon** is a lightweight, cross-platform terminal monitor for outbound process network activity.
 
-## Architecture Overview
+It inspects active OS sockets in real time, resolves remote IP addresses to hostnames asynchronously without blocking the UI, classifies connections by risk ("roast level"), and maintains a local SQLite baseline to flag newly observed network targets (`[NEW]`).
 
-Beacon operates as a non-blocking pipeline separating socket collection, background reverse DNS resolution, risk classification, and local persistence:
+## Core Capabilities at a Glance
 
-```mermaid
-flowchart LR
-    OS[OS Sockets<br/>psutil] --> Filter[Filter & Group<br/>Public IPv4/IPv6]
-    Filter --> DNS[Background DNS<br/>ThreadPool + Cache]
-    Filter --> Risk[Risk Engine<br/>whitelist.json]
-    Risk --> DB[(SQLite WAL<br/>history.db)]
-    DB -->|is_new flag| UI[Rich Live Terminal UI]
-```
-Documentation Pages
-[Installation & Binary Verification](https://www.google.com/search?q=Installation-and-Verification&authuser=1) — Running standalone executables, verifying SHA256SUMS.txt, and installing from source.
+- **Real-Time Socket Inspection:** Scans active IPv4 and IPv6 endpoints via `psutil` and renders a live `Rich` terminal dashboard.
+- **Noise & Local Traffic Filtering:** Automatically strips loopback, private (`RFC 1918` / `ULA`), link-local, unspecified, and `TIME_WAIT` sockets so only meaningful external endpoints appear.
+- **Socket Grouping:** Deduplicates identical `(process, remote_ip, remote_port, status)` tuples into a single row with a multiplier badge (`x2`, `x8`, etc.).
+- **Non-Blocking Reverse DNS:** Resolves hostnames in a background daemon thread pool with in-memory caching and a strict 3-second timeout.
+- **Behavioral Risk Classification:** Evaluates every outbound connection against `~/.beacon/whitelist.json` and remote port/state (`RAW`, `SIZZLING`, `CRISPY`, `BURNT`).
+- **Persistent SQLite Baseline (`~/.beacon/history.db`):** Tracks `first_seen`, `last_seen` (UTC), resolved hostnames, risk levels, and cumulative scan sightings using SQLite WAL mode.
+- **First-Seen Anomaly Badge (`[NEW]`):** Highlights connections never seen in previous runs or scans.
+- **Local Data Hardening:** Enforces `0700` / `0600` POSIX permissions, atomic whitelist writes, and symlink rejection.
+- **Zero-Dependency Binaries:** Distributed as standalone executables for Windows (`x64`, `ARM64`) and Linux (`x64`, `ARM64`) alongside Python source installation.
 
-[Risk Scoring & Whitelist](https://www.google.com/search?q=Risk-Scoring-and-Whitelist&authuser=1) — How RAW, SIZZLING, CRISPY, and BURNT levels work and how to tune trusted processes.
+## Documentation Map
 
-[SQLite Database & Security Hardening](https://www.google.com/search?q=Database-and-Security&authuser=1) — Schema details, WAL mode, POSIX 0700/0600 permissions, and symlink protection.
+1. **[[Installation & Binaries](https://github.com/y-lebid/beacon-net/wiki/Home/Installation-and-Binaries)](Installation-and-Binaries)** — Standalone executables, `SHA256SUMS.txt` verification, source setup, and OS privilege requirements.
+2. **[[CLI Reference](https://github.com/y-lebid/beacon-net/wiki/Home/CLI-Reference)](CLI-Reference)** — Complete guide to all flags (`--interval`, `--trust`, `--whitelist`, `--history`, `--suspicious`, `--limit`) and output columns.
+3. **[[Detection & Risk Scoring](https://github.com/y-lebid/beacon-net/wiki/Home/Detection-and-Risk-Scoring)](Detection-and-Risk-Scoring)** — Exact filtering rules, roast level decision matrix, default whitelist entries, and `[NEW]` lifecycle.
+4. **[[Architecture & Internals](https://github.com/y-lebid/beacon-net/wiki/Home/Architecture-and-Internals)](Architecture-and-Internals)** — Package structure (`src/beacon/`), data pipeline diagram, DNS worker internals, and CI/CD test suite.
+5. **[[Database & Security](https://github.com/y-lebid/beacon-net/wiki/Home/Database-and-Security)](Database-and-Security)** — SQLite schema, `UPSERT` hostname preservation logic, POSIX hardening, and SAST/SCA auditing.
