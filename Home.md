@@ -1,1 +1,1 @@
-# 🥓 Beacon Documentation (`v1.1.0`)
+# 🥓 Beacon (`v1.1.0`)
